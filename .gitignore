@@ -3,7 +3,7 @@
 /node_modules
 /build
 
-#Env
+#Firebase
 serviceAccountKey.json
 
 # Logs
