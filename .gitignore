@@ -3,6 +3,9 @@
 /node_modules
 /build
 
+#Env
+serviceAccountKey.json
+
 # Logs
 logs
 *.log
