@@ -5,14 +5,14 @@ export type UserDocument = HydratedDocument<User>;
 
 @Schema({ timestamps: true })
 export class User {
-  @Prop({ type: MongooseSchema.Types.ObjectId, required: true, index: true })
-  tenantId: MongooseSchema.Types.ObjectId;
+  @Prop({ type: MongooseSchema.Types.ObjectId, index: true })
+  tenantId?: MongooseSchema.Types.ObjectId;
 
   @Prop({ required: true, unique: true, lowercase: true, trim: true })
   email: string;
 
-  @Prop({ required: true, select: false })
-  password: string;
+  @Prop({ select: false })
+  passwordHash?: string;
 
   @Prop({ required: true })
   fullName: string;
@@ -25,15 +25,16 @@ export class User {
     enum: ['SUPER_ADMIN', 'TENANT_ADMIN', 'INSTRUCTOR', 'STUDENT'],
     default: 'STUDENT',
   })
-  role: string;
+  role: 'SUPER_ADMIN' | 'TENANT_ADMIN' | 'INSTRUCTOR' | 'STUDENT';
 
-  @Prop({ default: 'ACTIVE' })
-  status: string;
+  @Prop({ default: true })
+  isActive: boolean;
 
-  @Prop()
+  @Prop({ select: false })
   refreshToken?: string;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
 
 UserSchema.index({ email: 1 });
+UserSchema.index({ tenantId: 1 });
