@@ -52,4 +52,3 @@ export const CourseSchema = SchemaFactory.createForClass(Course);
 
 CourseSchema.index({ tenantId: 1, 'config.isPublished': 1 });
 CourseSchema.index({ instructorId: 1 });
-CourseSchema.index({ categoryId: 1 });

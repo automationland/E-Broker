@@ -23,7 +23,11 @@ export class AiSlideRequest {
   @Prop({ required: true })
   topic: string;
 
-  @Prop({ type: String, enum: ['pending', 'completed', 'failed'], default: 'pending' })
+  @Prop({
+    type: String,
+    enum: ['pending', 'completed', 'failed'],
+    default: 'pending',
+  })
   status: 'pending' | 'completed' | 'failed';
 
   @Prop()
@@ -36,7 +40,8 @@ export class AiSlideRequest {
   slideId?: MongooseSchema.Types.ObjectId;
 }
 
-export const AiSlideRequestSchema = SchemaFactory.createForClass(AiSlideRequest);
+export const AiSlideRequestSchema =
+  SchemaFactory.createForClass(AiSlideRequest);
 
 AiSlideRequestSchema.index({ userId: 1, status: 1 });
 AiSlideRequestSchema.index({ courseId: 1, createdAt: -1 });
