@@ -34,6 +34,16 @@ export class Slide {
   })
   courseId: MongooseSchema.Types.ObjectId;
 
+  @Prop({
+    type: MongooseSchema.Types.ObjectId,
+    ref: 'Lesson',
+    index: true,
+  })
+  lessonId?: MongooseSchema.Types.ObjectId;
+
+  @Prop()
+  title?: string;
+
   @Prop({ required: true, default: 0 })
   order: number;
 
@@ -42,6 +52,13 @@ export class Slide {
 
   @Prop()
   audioUrl?: string;
+
+  @Prop({ default: true })
+  audioAutoPlay: boolean;
+
+  /** Element IDs that must be interacted with before Next is enabled */
+  @Prop({ type: [String], default: [] })
+  requiredElementIds: string[];
 
   /** Raw content blob from Builder/AI.
    *  elements  — Layer list: Text, Image, Button, Hotspot, etc.
@@ -73,3 +90,4 @@ export const SlideSchema = SchemaFactory.createForClass(Slide);
 
 SlideSchema.index({ courseId: 1, order: 1 });
 SlideSchema.index({ courseId: 1, type: 1 });
+SlideSchema.index({ lessonId: 1, order: 1 });

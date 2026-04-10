@@ -16,6 +16,9 @@ export class Lesson {
   @Prop({ required: true })
   title: string;
 
+  @Prop()
+  description?: string;
+
   @Prop({ required: true, default: 0 })
   order: number;
 
