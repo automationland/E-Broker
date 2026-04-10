@@ -13,6 +13,10 @@ class CourseConfig {
   @Prop({ default: 3 })
   maxAttempts: number;
 
+  /** Optional global time limit for non-timed games (seconds) */
+  @Prop()
+  gameTimeLimitSeconds?: number;
+
   @Prop({ default: false })
   isPublished: boolean;
 }
@@ -26,7 +30,16 @@ export class Course {
   title: string;
 
   @Prop()
+  description?: string;
+
+  @Prop()
   thumbnail?: string;
+
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Category', index: true })
+  categoryId?: MongooseSchema.Types.ObjectId;
+
+  @Prop({ type: [String], default: [] })
+  tags: string[];
 
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'User', required: true })
   instructorId: MongooseSchema.Types.ObjectId;
@@ -39,3 +52,4 @@ export const CourseSchema = SchemaFactory.createForClass(Course);
 
 CourseSchema.index({ tenantId: 1, 'config.isPublished': 1 });
 CourseSchema.index({ instructorId: 1 });
+CourseSchema.index({ categoryId: 1 });
