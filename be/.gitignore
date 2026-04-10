@@ -3,6 +3,9 @@
 /node_modules
 /build
 
+#Firebase
+serviceAccountKey.json
+
 # Logs
 logs
 *.log
