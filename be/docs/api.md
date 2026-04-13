@@ -69,7 +69,20 @@
 | `GET` | `/slides/:id` | Chi tiết một slide |
 | `PATCH` | `/slides/:id` | Cập nhật slide |
 | `DELETE` | `/slides/:id` | Xóa slide |
-| `PATCH` | `/slides/reorder` | Đổi thứ tự slides |
+| `PATCH` | `/slides/reorder` | Kéo thả, sắp xếp hàng loạt slide |
+
+### PATCH `/slides/reorder` — Request Body
+
+```json
+{
+  "courseId": "664f1a2b3c4d5e6f7a8b9c0d",
+  "slideIds": [
+    "664f1b2b3c4d5e6f7a8b9c1d",
+    "664f1a2b3c4d5e6f7a8b9c0e",
+    "664f1c2b3c4d5e6f7a8b9c2a"
+  ]
+}
+```
 
 ### POST `/slides` — Content Slide
 

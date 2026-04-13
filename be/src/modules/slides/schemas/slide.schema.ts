@@ -1,31 +1,16 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Schema as MongooseSchema } from 'mongoose';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { SlideContent, SlideContentSchema } from './slide-content.schema';
+import { GameConfig } from './game-config.schema';
 
 export type SlideDocument = HydratedDocument<Slide>;
-
-// ─── gameConfig sub-document ─────────────────────────────────────────────────
-// Intentionally kept as Mixed/flexible — AI dumps any JSON structure here.
-
-class GameConfig {
-  @Prop({
-    type: String,
-    enum: ['quiz', 'match', 'swipe', 'memory_flip', 'fill_blank', 'drag_drop'],
-  })
-  gameType?: string;
-
-  /** AI pours arbitrary game data here — structure varies by gameType */
-  @Prop({ type: MongooseSchema.Types.Mixed })
-  data?: unknown;
-
-  /** Can be string, number, array, etc. — depends on game type */
-  @Prop({ type: MongooseSchema.Types.Mixed })
-  correctAnswer?: unknown;
-}
 
 // ─── Main Slide Schema ───────────────────────────────────────────────────────
 
 @Schema({ timestamps: true })
 export class Slide {
+  @ApiProperty({ type: String, example: '664f1a2b3c4d5e6f7a8b9c0d' })
   @Prop({
     type: MongooseSchema.Types.ObjectId,
     ref: 'Course',
@@ -34,6 +19,7 @@ export class Slide {
   })
   courseId: MongooseSchema.Types.ObjectId;
 
+  @ApiPropertyOptional({ type: String, example: '664f1a2b3c4d5e6f7a8b9c1d' })
   @Prop({
     type: MongooseSchema.Types.ObjectId,
     ref: 'Lesson',
@@ -41,47 +27,41 @@ export class Slide {
   })
   lessonId?: MongooseSchema.Types.ObjectId;
 
+  @ApiPropertyOptional({ example: 'Bài học ôn tập từ vựng' })
   @Prop()
   title?: string;
 
+  @ApiProperty({ example: 1 })
   @Prop({ required: true, default: 0 })
   order: number;
 
+  @ApiProperty({ enum: ['content', 'game', 'video'], example: 'content' })
   @Prop({ required: true, type: String, enum: ['content', 'game', 'video'] })
   type: 'content' | 'game' | 'video';
 
+  @ApiPropertyOptional({ example: 'https://cdn.example.com/audio/slide1.mp3' })
   @Prop()
   audioUrl?: string;
 
+  @ApiPropertyOptional({ example: true })
   @Prop({ default: true })
   audioAutoPlay: boolean;
 
-  /** Element IDs that must be interacted with before Next is enabled */
+  @ApiPropertyOptional({
+    type: [String],
+    example: ['element_id_1', 'element_id_2'],
+  })
   @Prop({ type: [String], default: [] })
   requiredElementIds: string[];
 
-  /** Raw content blob from Builder/AI.
-   *  elements  — Layer list: Text, Image, Button, Hotspot, etc.
-   *  animations — Timeline: what appears at which second.
-   *  triggers   — Interaction logic: [Click A] → [Show B].
-   *  AI / Builder dump JSON here; NestJS just stores it.
-   */
+  @ApiPropertyOptional()
   @Prop({
-    type: {
-      elements: { type: [MongooseSchema.Types.Mixed], default: [] },
-      animations: { type: [MongooseSchema.Types.Mixed], default: [] },
-      triggers: { type: [MongooseSchema.Types.Mixed], default: [] },
-    },
-    _id: false,
-    default: { elements: [], animations: [], triggers: [] },
+    type: SlideContentSchema,
+    default: () => ({ elements: [], animations: [], triggers: [] }),
   })
-  content: {
-    elements: unknown[];
-    animations: unknown[];
-    triggers: unknown[];
-  };
+  content: SlideContent;
 
-  /** Only populated when type === "game" */
+  @ApiPropertyOptional()
   @Prop({ type: GameConfig, _id: false })
   gameConfig?: GameConfig;
 }

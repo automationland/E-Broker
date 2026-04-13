@@ -78,16 +78,17 @@ Courses ──(courseId)──▶ Slides       UserProgress
 | `order` | Number | ✅ | Thứ tự trong khóa học (default: `0`) |
 | `type` | Enum | ✅ | `content` \| `game` \| `video` |
 | `audioUrl` | String | — | Audio nền tự động phát |
-| `content.elements` | Mixed[] | — | Danh sách layer: Text, Image, Button, Hotspot... |
-| `content.animations` | Mixed[] | — | Timeline animation: giây thứ mấy hiện cái gì |
-| `content.triggers` | Mixed[] | — | Logic tương tác: `[Click A] → [Show B]` |
+| `content.elements` | Element[] | — | Danh sách layer: Định vị, kiểu (`text`, `image`)... |
+| `content.animations` | Animation[] | — | Timeline animation: đối tượng thụ hưởng, hiệu ứng, thời gian... |
+| `content.triggers` | Trigger[] | — | Logic tương tác: sự kiện + mảng Actions đi kèm |
 | `gameConfig.gameType` | Enum | — | `quiz` \| `match` \| `swipe` \| `memory_flip` \| `fill_blank` \| `drag_drop` |
 | `gameConfig.data` | Mixed | — | Dữ liệu game — **AI dump tự do vào đây** |
 | `gameConfig.correctAnswer` | Mixed | — | Đáp án (string / array / object — tùy game) |
 
 **Indexes**: `{ courseId, order }`, `{ courseId, type }`
 
-### Thiết kế `content` — Tại sao dùng Mixed?
+### Thiết kế `content` — Mảng lồng nhau (Nested Schemas)
+Vừa được refactored từ Mixed tự do sang định nghĩa Schema tĩnh hoàn toàn (`src/modules/slides/schemas/slide-content.schema.ts`) nhưng vẫn đảm bảo tính linh động:
 
 ```json
 // Ví dụ: slide type = "content"
