@@ -7,6 +7,9 @@ class CourseConfig {
   @Prop()
   themeColor?: string;
 
+  @Prop()
+  logo?: string;
+
   @Prop({ default: 70 })
   passScore: number;
 

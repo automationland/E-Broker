@@ -55,6 +55,7 @@ Courses ──(courseId)──▶ Slides       UserProgress
 | `thumbnail` | String | — | URL ảnh bìa |
 | `instructorId` | ObjectId → Users | ✅ | Giảng viên sở hữu khóa học |
 | `config.themeColor` | String | — | Màu branding theo khóa học |
+| `config.logo` | String | — | URL thay thế logo theo khóa học |
 | `config.passScore` | Number | — | Điểm đạt (default: `70`) |
 | `config.maxAttempts` | Number | — | Số lần làm lại game (default: `3`) |
 | `config.isPublished` | Boolean | — | Công khai hay không (default: `false`) |

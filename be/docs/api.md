@@ -34,11 +34,12 @@
 | Method | Path | Mô tả |
 |---|---|---|
 | `POST` | `/courses` | Tạo khóa học mới |
-| `GET` | `/courses` | Danh sách khóa học (theo tenantId) |
+| `GET` | `/courses?page=1&limit=10` | Danh sách khóa học (có phân trang) |
 | `GET` | `/courses/:id` | Chi tiết khóa học |
 | `PATCH` | `/courses/:id` | Cập nhật khóa học |
 | `DELETE` | `/courses/:id` | Xóa khóa học |
 | `PATCH` | `/courses/:id/publish` | Công khai / ẩn khóa học |
+| `PATCH` | `/courses/:id/branding` | Cập nhật Branding (Theme Color, Logo) |
 
 ### POST `/courses` — Request Body
 
