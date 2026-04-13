@@ -4,6 +4,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { HttpExceptionFilter } from './shared/filters/http-exception.filter';
 import { LoggingInterceptor } from './shared/interceptors/logging.interceptor';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { apiReference } from '@scalar/nestjs-api-reference';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -28,10 +29,16 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document);
-
+  app.use(
+    '/reference',
+    apiReference({
+      content: document,
+    }),
+  );
   await app.listen(process.env.PORT ?? 3000);
   console.log(`Application is running at: ${await app.getUrl()}`);
-  console.log(`See documentation: ${await app.getUrl()}/api`);
+  console.log(`See documentation swagger: ${await app.getUrl()}/api`);
+  console.log(`See documentation scalar: ${await app.getUrl()}/reference`);
 }
 bootstrap().catch((err) => {
   console.error(err);
