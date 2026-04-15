@@ -1,6 +1,7 @@
 import { Role } from '../enums/role.enum';
+import { ITenantAware } from './tenant-aware.interface';
 
-export interface IUser {
+export interface IUser extends ITenantAware {
   id: string;
   email: string;
   fullName?: string;

@@ -31,11 +31,15 @@ export interface AuthConfig {
   nodeEnv: string;
 }
 
-export default registerAs('auth', (): AuthConfig => ({
-  jwtAccessSecret: process.env.JWT_ACCESS_SECRET || 'access-secret-dev',
-  jwtRefreshSecret: process.env.JWT_REFRESH_SECRET || 'refresh-secret-dev',
-  jwtAccessTtl: parseTtl(process.env.JWT_ACCESS_EXPIRES_IN || '15m'),
-  jwtRefreshTtl: parseTtl(process.env.JWT_REFRESH_EXPIRES_IN || '7d'),
-  redisUrl: process.env.REDIS_URL || 'redis://localhost:6379',
-  nodeEnv: process.env.NODE_ENV || 'development',
-}));
+export function getAuthDefaultConfig(): AuthConfig {
+  return {
+    jwtAccessSecret: process.env.JWT_ACCESS_SECRET || 'access-secret-dev',
+    jwtRefreshSecret: process.env.JWT_REFRESH_SECRET || 'refresh-secret-dev',
+    jwtAccessTtl: parseTtl(process.env.JWT_ACCESS_EXPIRES_IN || '15m'),
+    jwtRefreshTtl: parseTtl(process.env.JWT_REFRESH_EXPIRES_IN || '7d'),
+    redisUrl: process.env.REDIS_URL || 'redis://localhost:6379',
+    nodeEnv: process.env.NODE_ENV || 'development',
+  };
+}
+
+export default registerAs('auth', (): AuthConfig => getAuthDefaultConfig());
