@@ -19,7 +19,10 @@ async function bootstrap() {
 
   app.useGlobalFilters(new HttpExceptionFilter());
   app.useGlobalInterceptors(new LoggingInterceptor());
-
+  app.enableCors({
+    origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+    credentials: true,
+  });
   const config = new DocumentBuilder()
     .setTitle('Game Broker API')
     .setDescription('API documentation for Game Broker')
