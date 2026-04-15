@@ -1,5 +1,10 @@
-import { Controller, Post, Body } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiCreatedResponse } from '@nestjs/swagger';
+import { Controller, Post, Body, UseGuards } from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiCreatedResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { GamesService } from './games.service';
 import { SubmitGameDto } from './dto/submit-game.dto';
 import { SubmitGameResponseDto } from './dto/submit-game-response.dto';
@@ -7,8 +12,11 @@ import {
   SwaggerBadRequestResponse,
   SwaggerNotFoundResponse,
 } from 'src/shared/decorators/swagger-response.decorator';
+import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 
 @ApiTags('Games')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
 @Controller('games')
 export class GamesController {
   constructor(private readonly gamesService: GamesService) {}
