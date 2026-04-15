@@ -5,5 +5,6 @@ import { SupabaseModule } from './supabase/supabase.module';
 
 @Module({
   imports: [DatabaseModule, RedisModule, SupabaseModule],
+  exports: [DatabaseModule, RedisModule, SupabaseModule],
 })
 export class CoreModule {}

@@ -1,42 +1,39 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-} from '@nestjs/common';
+import { Controller, Post, Body } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiCreatedResponse } from '@nestjs/swagger';
 import { GamesService } from './games.service';
-import { CreateGameDto } from './dto/create-game.dto';
-import { UpdateGameDto } from './dto/update-game.dto';
+import { SubmitGameDto } from './dto/submit-game.dto';
+import { SubmitGameResponseDto } from './dto/submit-game-response.dto';
+import {
+  SwaggerBadRequestResponse,
+  SwaggerNotFoundResponse,
+} from 'src/shared/decorators/swagger-response.decorator';
 
+@ApiTags('Games')
 @Controller('games')
 export class GamesController {
   constructor(private readonly gamesService: GamesService) {}
 
-  @Post()
-  create(@Body() createGameDto: CreateGameDto) {
-    return this.gamesService.create(createGameDto);
-  }
-
-  @Get()
-  findAll() {
-    return this.gamesService.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.gamesService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateGameDto: UpdateGameDto) {
-    return this.gamesService.update(+id, updateGameDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.gamesService.remove(+id);
+  @Post('submit')
+  @ApiOperation({
+    summary: 'Nộp kết quả game',
+    description:
+      'Nhận câu trả lời, tự động tính điểm và lưu Game_Results. ' +
+      'Hỗ trợ: Quiz, Match (mở rộng thêm các loại khác).',
+  })
+  @ApiCreatedResponse({
+    description: 'Kết quả đã được tính và lưu thành công',
+    type: SubmitGameResponseDto,
+  })
+  @SwaggerBadRequestResponse('Dữ liệu không hợp lệ', [
+    'GAME_INVALID_SLIDE_TYPE',
+    'GAME_NO_CONFIG',
+    'GAME_MAX_ATTEMPTS_REACHED',
+    'GAME_TIME_EXCEEDED',
+  ])
+  @SwaggerNotFoundResponse('Không tìm thấy slide', 'SLIDE_NOT_FOUND')
+  async submit(
+    @Body() submitGameDto: SubmitGameDto,
+  ): Promise<SubmitGameResponseDto> {
+    return this.gamesService.submitGame(submitGameDto);
   }
 }

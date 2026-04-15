@@ -201,21 +201,29 @@ MongoDB — lưu document as-is
 
 ## Tính điểm & Kết quả
 
+> Chi tiết đầy đủ về kiến trúc Game Engine → xem [game-engine.md](./game-engine.md)
+
 Khi học viên submit game, flow xử lý:
 
 ```
 POST /games/submit
-  { slideId, answers, duration }
+  { userId, slideId, answers, duration }
       │
       ▼
-GamesService.evaluate()
-  ├── Lấy slide.gameConfig.correctAnswer từ DB
-  ├── So sánh với answers gửi lên
-  ├── Tính score (0-100)
-  ├── Kiểm tra score >= course.config.passScore → status: "pass"/"fail"
-  ├── Kiểm tra attempt <= course.config.maxAttempts
-  └── Lưu GameResult vào collection game_results
+GamesService.submitGame()
+  ├── 1. Load slide → validate type === "game" && gameConfig exists
+  ├── 2. Anti-cheat: kiểm tra maxAttempts (default 3, từ gameConfig)
+  ├── 3. Anti-cheat: kiểm tra timeLimit (nếu có)
+  ├── 4. GameEngineRegistry → resolve ScoringEngine theo gameType
+  │       ├── QuizScoringEngine   (gameType = "quiz")
+  │       └── MatchScoringEngine  (gameType = "match")
+  ├── 5. Engine.calculate(answers, correctAnswer) → score (0-100)
+  ├── 6. So sánh score >= gameConfig.passingScore → "pass"/"fail"
+  ├── 7. Upsert GameResult (ghi đè kết quả cũ)
+  └── 8. Upsert GameSession (status → "complete")
       │
       ▼
-Cập nhật UserProgress.completedSlides nếu pass
+Response: { score, status, attempt, duration, metadata }
 ```
+
+**Thêm loại game mới**: Chỉ cần tạo ScoringEngine mới + đăng ký trong `games.module.ts`. Không cần sửa Service hay Controller.

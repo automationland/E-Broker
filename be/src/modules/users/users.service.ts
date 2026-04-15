@@ -4,7 +4,8 @@ import { UpdateUserDto } from './dto/update-user.dto';
 
 @Injectable()
 export class UsersService {
-  create(createUserDto: CreateUserDto) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  create(_createUserDto: CreateUserDto) {
     return 'This action adds a new user';
   }
 
@@ -16,8 +17,9 @@ export class UsersService {
     return `This action returns a #${id} user`;
   }
 
-  update(id: number, updateUserDto: UpdateUserDto) {
-    return `This action updates a #${id} user`;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  update(_id: number, _updateUserDto: UpdateUserDto) {
+    return `This action updates a #${_id} user`;
   }
 
   remove(id: number) {

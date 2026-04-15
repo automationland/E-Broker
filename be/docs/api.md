@@ -34,11 +34,12 @@
 | Method | Path | Mô tả |
 |---|---|---|
 | `POST` | `/courses` | Tạo khóa học mới |
-| `GET` | `/courses` | Danh sách khóa học (theo tenantId) |
+| `GET` | `/courses?page=1&limit=10` | Danh sách khóa học (có phân trang) |
 | `GET` | `/courses/:id` | Chi tiết khóa học |
 | `PATCH` | `/courses/:id` | Cập nhật khóa học |
 | `DELETE` | `/courses/:id` | Xóa khóa học |
 | `PATCH` | `/courses/:id/publish` | Công khai / ẩn khóa học |
+| `PATCH` | `/courses/:id/branding` | Cập nhật Branding (Theme Color, Logo) |
 
 ### POST `/courses` — Request Body
 
@@ -68,7 +69,20 @@
 | `GET` | `/slides/:id` | Chi tiết một slide |
 | `PATCH` | `/slides/:id` | Cập nhật slide |
 | `DELETE` | `/slides/:id` | Xóa slide |
-| `PATCH` | `/slides/reorder` | Đổi thứ tự slides |
+| `PATCH` | `/slides/reorder` | Kéo thả, sắp xếp hàng loạt slide |
+
+### PATCH `/slides/reorder` — Request Body
+
+```json
+{
+  "courseId": "664f1a2b3c4d5e6f7a8b9c0d",
+  "slideIds": [
+    "664f1b2b3c4d5e6f7a8b9c1d",
+    "664f1a2b3c4d5e6f7a8b9c0e",
+    "664f1c2b3c4d5e6f7a8b9c2a"
+  ]
+}
+```
 
 ### POST `/slides` — Content Slide
 
@@ -116,28 +130,46 @@
 
 | Method | Path | Mô tả |
 |---|---|---|
-| `POST` | `/games/submit` | Nộp kết quả game |
+| `POST` | `/games/submit` | Nộp kết quả game (tự động tính điểm) |
 | `GET` | `/games/results?slideId=:id` | Kết quả game của một slide (Giảng viên) |
 | `GET` | `/games/results/me` | Kết quả game của học viên hiện tại |
+
+> Chi tiết kiến trúc scoring engine → xem [game-engine.md](./game-engine.md)
 
 ### POST `/games/submit` — Request Body
 
 ```json
 {
+  "userId": "664f1a2b3c4d5e6f7a8b9c0d",
   "slideId": "664f1a2b3c4d5e6f7a8b9c0e",
-  "answers": "1975",
-  "duration": 12
+  "answers": ["A", "B", "C"],
+  "duration": 120
 }
 ```
+
+| Field | Type | Bắt buộc | Mô tả |
+|---|---|---|---|
+| `userId` | MongoId | ✅ | ID user (tạm — sau chuyển sang AuthGuard) |
+| `slideId` | MongoId | ✅ | Slide chứa game |
+| `answers` | any | ✅ | Câu trả lời — format tùy loại game |
+| `duration` | Number | ✅ | Thời gian hoàn thành (giây), ≥ 0 |
+
+**Format `answers` theo game type:**
+
+| Game Type | Format | Ví dụ |
+|---|---|---|
+| `quiz` | `string[]` | `["A", "B", "C"]` |
+| `match` | `Array<{ left, right }>` | `[{ "left": "Cat", "right": "Mèo" }]` |
 
 ### POST `/games/submit` — Response
 
 ```json
 {
-  "score": 100,
+  "score": 85,
   "status": "pass",
-  "attempt": 1,
-  "correctAnswer": "1975"
+  "attempt": 2,
+  "duration": 120,
+  "metadata": { "correctCount": 4, "total": 5 }
 }
 ```
 
