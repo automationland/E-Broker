@@ -28,7 +28,7 @@ src/
 │   ├── users/             # CRUD User + schema
 │   ├── courses/           # CRUD Course + schema
 │   ├── slides/            # CRUD Slide + schema
-│   ├── games/             # Lưu GameResult, kiểm tra pass/fail
+│   ├── games/             # Game Service: scoring engines (Strategy Pattern), anti-cheat, GameResult/GameSession
 │   ├── analytics/         # Tiến độ học viên (UserProgress)
 │   └── ai/                # AI integration
 │

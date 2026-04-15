@@ -81,9 +81,12 @@ Courses ──(courseId)──▶ Slides       UserProgress
 | `content.elements` | Element[] | — | Danh sách layer: Định vị, kiểu (`text`, `image`)... |
 | `content.animations` | Animation[] | — | Timeline animation: đối tượng thụ hưởng, hiệu ứng, thời gian... |
 | `content.triggers` | Trigger[] | — | Logic tương tác: sự kiện + mảng Actions đi kèm |
-| `gameConfig.gameType` | Enum | — | `quiz` \| `match` \| `swipe` \| `memory_flip` \| `fill_blank` \| `drag_drop` |
+| `gameConfig.gameType` | Enum | — | 12 loại: `quiz` \| `fill_blank` \| `match` \| `sequence` \| `hotspot` \| `label_image` \| `memory_flip` \| `word_scramble` \| `crossword` \| `swipe` \| `branching` \| `timed_sprint` |
 | `gameConfig.data` | Mixed | — | Dữ liệu game — **AI dump tự do vào đây** |
 | `gameConfig.correctAnswer` | Mixed | — | Đáp án (string / array / object — tùy game) |
+| `gameConfig.passingScore` | Number | — | Điểm tối thiểu để đạt (default: `70`) |
+| `gameConfig.maxAttempts` | Number | — | Số lần làm lại tối đa (default: `3`) |
+| `gameConfig.timeLimit` | Number | — | Giới hạn thời gian (giây), `null` = không giới hạn |
 
 **Indexes**: `{ courseId, order }`, `{ courseId, type }`
 
@@ -118,7 +121,10 @@ Vừa được refactored từ Mixed tự do sang định nghĩa Schema tĩnh ho
       "question": "Thủ đô của Việt Nam là gì?",
       "options": ["Hà Nội", "TP.HCM", "Đà Nẵng", "Huế"]
     },
-    "correctAnswer": "Hà Nội"
+    "correctAnswer": "Hà Nội",
+    "passingScore": 70,
+    "maxAttempts": 3,
+    "timeLimit": 300
   }
 }
 ```
@@ -151,7 +157,7 @@ Thiết kế **phẳng (flat)** để truy vấn nhanh khi học viên mở bài
 **File**: [`src/modules/games/schemas/game-result.schema.ts`](../src/modules/games/schemas/game-result.schema.ts)  
 **Collection**: `gameresults`
 
-Dùng cho báo cáo hiệu suất của giảng viên.
+Dùng cho báo cáo hiệu suất của giảng viên. **Upsert theo `{ userId, slideId }`** — khi làm lại game, kết quả cũ bị ghi đè.
 
 | Field | Type | Bắt buộc | Mô tả |
 |---|---|---|---|
@@ -169,7 +175,32 @@ Dùng cho báo cáo hiệu suất của giảng viên.
 
 ---
 
-## 6. Assets (Shared)
+## 6. GameSessions
+
+**File**: [`src/modules/games/schemas/game-session.schema.ts`](../src/modules/games/schemas/game-session.schema.ts)  
+**Collection**: `gamesessions`
+
+Theo dõi trạng thái chơi game (start → complete). **Upsert theo `{ userId, slideId }`**.
+
+| Field | Type | Bắt buộc | Mô tả |
+|---|---|---|---|
+| `_id` | ObjectId | ✅ auto | |
+| `userId` | ObjectId → Users | ✅ | |
+| `slideId` | ObjectId → Slides | ✅ | |
+| `gameType` | String | ✅ | |
+| `status` | Enum | ✅ | `start` \| `complete` |
+| `attempt` | Number | — | Lần làm thứ mấy (default: `1`) |
+| `startedAt` | Date | — | Thời gian bắt đầu |
+| `completedAt` | Date | — | Thời gian hoàn thành |
+| `duration` | Number | — | Thời gian hoàn thành (giây) |
+| `score` | Number | — | Điểm (0–100) |
+| `metadata` | Mixed | — | Dữ liệu bổ sung từ scoring engine |
+
+**Indexes**: `{ userId, slideId, attempt }`, `{ slideId, status }`
+
+---
+
+## 7. Assets (Shared)
 
 **File**: [`src/shared/schemas/asset.schema.ts`](../src/shared/schemas/asset.schema.ts)  
 **Collection**: `assets`
