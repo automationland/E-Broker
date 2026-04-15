@@ -7,12 +7,14 @@ import {
   Param,
   Delete,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
   ApiCreatedResponse,
   ApiOkResponse,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
 import {
   SwaggerBadRequestResponse,
@@ -24,8 +26,12 @@ import { UpdateCourseDto } from './dto/update-course.dto';
 import { UpdateCourseBrandingDto } from './dto/update-branding.dto';
 import { GetCoursesDto } from './dto/get-courses.dto';
 import { Course } from './schemas/course.schema';
+import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { RolesGuard } from 'src/auth/guards/roles.guard';
 
 @ApiTags('Courses')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('courses')
 export class CoursesController {
   constructor(private readonly coursesService: CoursesService) {}

@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -14,6 +15,7 @@ import {
   ApiQuery,
   ApiCreatedResponse,
   ApiOkResponse,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
 import { SlidesService } from './slides.service';
 import { CreateSlideDto } from './dto/create-slide.dto';
@@ -24,15 +26,17 @@ import {
   SwaggerBadRequestResponse,
   SwaggerNotFoundResponse,
 } from 'src/shared/decorators/swagger-response.decorator';
+import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 
 @ApiTags('Slides')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
 @Controller('slides')
 export class SlidesController {
   constructor(private readonly slidesService: SlidesService) {}
 
   @Post()
   @ApiOperation({ summary: 'Tạo slide mới' })
-  @ApiCreatedResponse({ description: 'Slide được tạo thành công', type: Slide })
   @ApiCreatedResponse({ description: 'Slide được tạo thành công', type: Slide })
   @SwaggerBadRequestResponse(
     'Data không đúng chuẩn mảng elements/triggers (Validation Error)',
@@ -81,10 +85,6 @@ export class SlidesController {
     description: 'Trả về Object Slide',
     type: Slide,
   })
-  @ApiOkResponse({
-    description: 'Trả về Object Slide',
-    type: Slide,
-  })
   @SwaggerNotFoundResponse('Không tìm thấy Slide', 'SLIDE_NOT_FOUND')
   findOne(@Param('id') id: string) {
     return this.slidesService.findOne(id);
@@ -93,7 +93,6 @@ export class SlidesController {
   @Patch(':id')
   @ApiOperation({ summary: 'Cập nhật lại cấu trúc/Nội dung của một Slide' })
   @ApiOkResponse({ description: 'Slide đã cập nhật', type: Slide })
-  @ApiOkResponse({ description: 'Slide đã cập nhật', type: Slide })
   @SwaggerNotFoundResponse('Không tìm thấy Slide', 'SLIDE_NOT_FOUND')
   update(@Param('id') id: string, @Body() updateSlideDto: UpdateSlideDto) {
     return this.slidesService.update(id, updateSlideDto);
@@ -101,7 +100,6 @@ export class SlidesController {
 
   @Delete(':id')
   @ApiOperation({ summary: 'Xóa Slide khỏi hệ thống' })
-  @ApiOkResponse({ description: 'Đã xóa Slide' })
   @ApiOkResponse({ description: 'Đã xóa Slide' })
   @SwaggerNotFoundResponse('Không tìm thấy Slide', 'SLIDE_NOT_FOUND')
   remove(@Param('id') id: string) {

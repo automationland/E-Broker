@@ -13,28 +13,46 @@ import {
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class ActionDto {
+  @ApiProperty({ example: 'navigate_to', description: 'Loại hành động' })
   @IsString()
   @IsNotEmpty()
   type: string;
 
+  @ApiPropertyOptional({
+    example: 'slide_2',
+    description: 'ID của đối tượng bị tác động',
+  })
   @IsString()
   @IsOptional()
   targetId?: string;
 
+  @ApiPropertyOptional({
+    example: '{"params": 1}',
+    description: 'Giá trị truyền vào (JSON string hoặc text)',
+  })
   @IsString()
   @IsOptional()
   value?: string;
 }
 
 export class TriggerDto {
+  @ApiProperty({ example: 'click', description: 'Sự kiện kích hoạt' })
   @IsString()
   @IsNotEmpty()
   on: string;
 
+  @ApiPropertyOptional({
+    example: 'button_1',
+    description: 'ID element kích hoạt',
+  })
   @IsString()
   @IsOptional()
   targetId?: string;
 
+  @ApiPropertyOptional({
+    type: [ActionDto],
+    description: 'Danh sách hành động khi kích hoạt',
+  })
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => ActionDto)
@@ -43,47 +61,70 @@ export class TriggerDto {
 }
 
 export class AnimationDto {
+  @ApiProperty({ example: 'text_1', description: 'ID element chạy hiệu ứng' })
   @IsString()
   @IsNotEmpty()
   targetId: string;
 
+  @ApiProperty({
+    example: 'bounce',
+    description: 'Tên hiệu ứng (CSS hoặc Anime.js)',
+  })
   @IsString()
   @IsNotEmpty()
   effect: string;
 
+  @ApiPropertyOptional({ example: 0.5, description: 'Điểm bắt đầu (giây)' })
   @IsNumber()
   @IsOptional()
   at?: number;
 
+  @ApiPropertyOptional({ example: 1, description: 'Thời gian chạy (giây)' })
   @IsNumber()
   @IsOptional()
   duration?: number;
 }
 
 export class ElementDto {
+  @ApiProperty({
+    example: 'img_1',
+    description: 'ID duy nhất của element trong slide',
+  })
   @IsString()
   @IsNotEmpty()
   id: string;
 
+  @ApiProperty({
+    example: 'image',
+    description: 'Loại element (text, image, shape)',
+  })
   @IsString()
   @IsNotEmpty()
   type: string;
 
+  @ApiPropertyOptional({
+    example: { src: 'abc.png' },
+    description: 'Cấu hình chi tiết (JSON)',
+  })
   @IsOptional()
   config?: any;
 
+  @ApiPropertyOptional({ example: 100 })
   @IsNumber()
   @IsOptional()
   x?: number;
 
+  @ApiPropertyOptional({ example: 200 })
   @IsNumber()
   @IsOptional()
   y?: number;
 
+  @ApiPropertyOptional({ example: 300 })
   @IsNumber()
   @IsOptional()
   width?: number;
 
+  @ApiPropertyOptional({ example: 400 })
   @IsNumber()
   @IsOptional()
   height?: number;
