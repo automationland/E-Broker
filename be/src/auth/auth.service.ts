@@ -1,14 +1,13 @@
 import {
   Injectable,
   UnauthorizedException,
-  ConflictException,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as crypto from 'crypto';
 import * as bcrypt from 'bcryptjs';
-import { RedisService } from '../redis/redis.service';
+import { RedisService } from '../core/cache/redis.service';
 import { UsersService } from '../users/users.service';
 import { Role } from '../shared/enums/role.enum';
 import { RedisKeys } from '../shared/constants/redis-keys.constant';
@@ -50,7 +49,7 @@ export class AuthService {
 
   // ── Refresh (rotating) ────────────────────────────────────
   async refresh(refreshToken: string) {
-    if (!(await this.redisService.isReady())) {
+    if (!this.redisService.isReady()) {
       throw new ServiceUnavailableException('Redis is not available');
     }
     const redis = this.redisService.getClient();
@@ -79,7 +78,7 @@ export class AuthService {
     if (!sessionRaw) {
       throw new UnauthorizedException('Session not found or expired');
     }
-    const session: SessionData = JSON.parse(sessionRaw);
+    const session: SessionData = JSON.parse(sessionRaw) as SessionData;
     if (session.revoked) {
       throw new UnauthorizedException('Session has been revoked');
     }
@@ -88,7 +87,7 @@ export class AuthService {
     const isValid = await bcrypt.compare(payload.jti, session.refreshJtiHash);
     if (!isValid) {
       // Token reuse detected! Revoke the whole session for safety
-      await (redis as any).set(
+      await redis.set(
         RedisKeys.session(payload.sid),
         JSON.stringify({ ...session, revoked: true }),
         'EX',
@@ -98,7 +97,7 @@ export class AuthService {
     }
 
     // 5. Revoke old refresh token (rotation)
-    await (redis as any).set(
+    await redis.set(
       RedisKeys.blacklistRefresh(payload.jti),
       '1',
       'EX',
@@ -117,7 +116,7 @@ export class AuthService {
 
   // ── Logout ────────────────────────────────────────────────
   async logout(accessTokenJti: string, refreshToken: string, sid: string) {
-    if (!(await this.redisService.isReady())) {
+    if (!this.redisService.isReady()) {
       throw new ServiceUnavailableException('Redis is not available');
     }
     const redis = this.redisService.getClient();
@@ -136,25 +135,24 @@ export class AuthService {
     }
 
     // Blacklist both tokens
-    await (redis as any).set(
+    await redis.set(
       RedisKeys.blacklistAccess(accessTokenJti),
       '1',
       'EX',
-      accessTtl,
+      accessTtl!,
     );
-    await (redis as any).set(
+    await redis.set(
       RedisKeys.blacklistRefresh(refreshTokenJti),
       '1',
       'EX',
-      refreshTtl,
+      refreshTtl!,
     );
 
-    // Invalidate session
-    await (redis as any).set(
+    await redis.set(
       RedisKeys.session(sid),
       JSON.stringify({ revoked: true } as SessionData),
       'EX',
-      refreshTtl,
+      refreshTtl!,
     );
 
     return { success: true };
@@ -167,7 +165,7 @@ export class AuthService {
 
   // ── Check if access token is valid (not blacklisted & session active) ──
   async isAccessTokenBlacklisted(jti: string, sid?: string): Promise<boolean> {
-    if (!(await this.redisService.isReady())) {
+    if (!this.redisService.isReady()) {
       return false;
     }
     const redis = this.redisService.getClient();
@@ -180,7 +178,7 @@ export class AuthService {
     if (sid) {
       const sessionRaw = await redis.get(RedisKeys.session(sid));
       if (!sessionRaw) return true; // Session expired
-      const session: SessionData = JSON.parse(sessionRaw);
+      const session: SessionData = JSON.parse(sessionRaw) as SessionData;
       if (session.revoked) return true; // Session revoked
     }
 
@@ -229,7 +227,7 @@ export class AuthService {
 
     // Store session in Redis
     const redis = this.redisService.getClient();
-    if (!(await this.redisService.isReady())) {
+    if (!this.redisService.isReady()) {
       throw new ServiceUnavailableException('Redis is not available');
     }
 
@@ -242,7 +240,7 @@ export class AuthService {
       revoked: false,
     };
 
-    await (redis as any).set(
+    await redis.set(
       RedisKeys.session(sid),
       JSON.stringify(session),
       'EX',

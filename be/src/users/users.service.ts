@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, ConflictException, Inject } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+  Inject,
+} from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 import type { IUser, IUserResponse } from '../shared/interfaces/user.interface';
 import { Role } from '../shared/enums/role.enum';
@@ -12,7 +17,12 @@ export class UsersService {
     private readonly usersRepository: IUsersRepository,
   ) {}
 
-  async create(email: string, password: string, fullName?: string, role: Role = Role.STUDENT): Promise<IUserResponse> {
+  async create(
+    email: string,
+    password: string,
+    fullName?: string,
+    role: Role = Role.STUDENT,
+  ): Promise<IUserResponse> {
     const existing = await this.usersRepository.findByEmail(email);
     if (existing) {
       throw new ConflictException('Email already exists');
@@ -29,7 +39,10 @@ export class UsersService {
     return this.toResponse(user);
   }
 
-  async validateUser(email: string, password: string): Promise<IUserResponse | null> {
+  async validateUser(
+    email: string,
+    password: string,
+  ): Promise<IUserResponse | null> {
     const user = await this.usersRepository.findByEmail(email);
     if (!user) return null;
 

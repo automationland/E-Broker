@@ -6,7 +6,10 @@ import { TokenPayload } from '../interfaces/token-payload.interface';
 import { AuthService } from '../auth.service';
 
 @Injectable()
-export class JwtAccessStrategy extends PassportStrategy(Strategy, 'jwt-access') {
+export class JwtAccessStrategy extends PassportStrategy(
+  Strategy,
+  'jwt-access',
+) {
   constructor(
     configService: ConfigService,
     private readonly authService: AuthService,
@@ -21,9 +24,14 @@ export class JwtAccessStrategy extends PassportStrategy(Strategy, 'jwt-access') 
 
   async validate(payload: TokenPayload) {
     // Check if token or session is blacklisted/revoked
-    const isInvalid = await this.authService.isAccessTokenBlacklisted(payload.jti, payload.sid);
+    const isInvalid = await this.authService.isAccessTokenBlacklisted(
+      payload.jti,
+      payload.sid,
+    );
     if (isInvalid) {
-      throw new UnauthorizedException('Token has been revoked or session expired');
+      throw new UnauthorizedException(
+        'Token has been revoked or session expired',
+      );
     }
 
     return {

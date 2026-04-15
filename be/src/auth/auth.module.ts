@@ -7,7 +7,7 @@ import { AuthController } from './auth.controller';
 import { JwtAccessStrategy } from './strategies/jwt-access.strategy';
 import { JwtRefreshStrategy } from './strategies/jwt-refresh.strategy';
 import { UsersModule } from '../users/users.module';
-import { RedisModule } from '../redis/redis.module';
+import { RedisModule } from '../core/cache/redis.module';
 
 @Module({
   imports: [

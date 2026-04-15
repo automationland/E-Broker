@@ -5,7 +5,6 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
-import { RedisModule } from './redis/redis.module';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { RolesGuard } from './auth/guards/roles.guard';
 import authConfig from './config/auth.config';
@@ -28,7 +27,6 @@ import { AiModule } from './modules/ai/ai.module';
     }),
     AuthModule,
     UsersModule,
-    RedisModule,
     CoreModule,
     SharedModule,
     CoursesModule,

@@ -14,7 +14,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
 
   constructor(private readonly configService: ConfigService) {}
 
-  async onModuleInit() {
+  onModuleInit() {
     const redisUrl =
       this.configService.get<string>('REDIS_URL') ||
       this.configService.get<string>('auth.redisUrl') ||
@@ -39,7 +39,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     this.client.on('ready', () => this.logger.log('Redis is ready'));
     this.client.on('error', (err) => {
       // Avoid spamming logs if it's just a connection error during retry
-      if ((err as any).code === 'ECONNREFUSED') {
+      if ((err as { code?: string }).code === 'ECONNREFUSED') {
         this.logger.debug?.('Redis connection refused. Retrying...');
       } else {
         this.logger.error('Redis connection error', err);
@@ -62,7 +62,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     return this.client;
   }
 
-  async isReady(): Promise<boolean> {
+  isReady(): boolean {
     try {
       const status = this.client?.status;
       return status === 'ready';

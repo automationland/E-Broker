@@ -1,4 +1,12 @@
-import { Controller, Post, Get, Body, HttpCode, HttpStatus, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Get,
+  Body,
+  HttpCode,
+  HttpStatus,
+  UseGuards,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -37,7 +45,10 @@ export class AuthController {
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtAuthGuard, RolesGuard)
-  async logout(@CurrentUser() user: JwtUser, @Body() body: { refreshToken: string }) {
+  async logout(
+    @CurrentUser() user: JwtUser,
+    @Body() body: { refreshToken: string },
+  ) {
     return this.authService.logout(user.jti, body.refreshToken, user.sid);
   }
 
