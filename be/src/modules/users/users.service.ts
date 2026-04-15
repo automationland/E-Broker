@@ -19,7 +19,7 @@ export class UsersService {
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   update(_id: number, _updateUserDto: UpdateUserDto) {
-    return `This action updates a #${id} user`;
+    return `This action updates a #${_id} user`;
   }
 
   remove(id: number) {
