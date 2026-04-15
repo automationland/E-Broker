@@ -70,6 +70,7 @@ export class GamesService {
     const resultFilter = { userId: userObjId, slideId: slideObjId };
 
     const currentAttemptCount = await this.gameResultModel
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       .countDocuments(resultFilter as any)
       .exec();
 
@@ -99,6 +100,7 @@ export class GamesService {
     // ── 6. Upsert GameResult (ghi đè kết quả cũ) ─────────────────────
     await this.gameResultModel
       .findOneAndUpdate(
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
         resultFilter as any,
         {
           $set: {
@@ -117,6 +119,7 @@ export class GamesService {
     const sessionFilter = { userId: userObjId, slideId: slideObjId };
     await this.gameSessionModel
       .findOneAndUpdate(
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
         sessionFilter as any,
         {
           $set: {

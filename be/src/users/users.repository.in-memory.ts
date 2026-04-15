@@ -8,7 +8,7 @@ export class UsersInMemoryRepository implements IUsersRepository {
   private readonly logger = new Logger(UsersInMemoryRepository.name);
   private readonly store = new Map<string, IUser>();
 
-  async create(data: {
+  create(data: {
     email: string;
     passwordHash: string;
     fullName?: string;
@@ -24,27 +24,27 @@ export class UsersInMemoryRepository implements IUsersRepository {
     };
     this.store.set(user.id, user);
     this.logger.log(`User created in-memory: ${user.email}`);
-    return user;
+    return Promise.resolve(user);
   }
 
-  async findById(id: string): Promise<IUser | null> {
-    return this.store.get(id) ?? null;
+  findById(id: string): Promise<IUser | null> {
+    return Promise.resolve(this.store.get(id) ?? null);
   }
 
-  async findByEmail(email: string): Promise<IUser | null> {
+  findByEmail(email: string): Promise<IUser | null> {
     for (const user of this.store.values()) {
       if (user.email === email) {
-        return user;
+        return Promise.resolve(user);
       }
     }
-    return null;
+    return Promise.resolve(null);
   }
 
-  async update(id: string, data: Partial<IUser>): Promise<IUser | null> {
+  update(id: string, data: Partial<IUser>): Promise<IUser | null> {
     const existing = this.store.get(id);
-    if (!existing) return null;
+    if (!existing) return Promise.resolve(null);
     const updated = { ...existing, ...data, updatedAt: new Date() };
     this.store.set(id, updated);
-    return updated;
+    return Promise.resolve(updated);
   }
 }

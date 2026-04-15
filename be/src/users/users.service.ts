@@ -61,7 +61,8 @@ export class UsersService {
   }
 
   private toResponse(user: IUser): IUserResponse {
-    const { passwordHash: _, ...rest } = user;
-    return rest;
+    const userObj = { ...user };
+    delete (userObj as { passwordHash?: string }).passwordHash;
+    return userObj as unknown as IUserResponse;
   }
 }

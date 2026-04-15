@@ -59,7 +59,7 @@ export class AuthService {
     try {
       payload = this.jwtService.verify(refreshToken, {
         secret: this.configService.get<string>('auth.jwtRefreshSecret'),
-      }) as TokenPayload;
+      });
     } catch (err) {
       console.log('❌ JWT verify error:', (err as Error).message);
       throw new UnauthorizedException('Invalid refresh token');
@@ -126,8 +126,8 @@ export class AuthService {
     // Extract JTI from refresh token if it's the full string
     let refreshTokenJti = refreshToken;
     try {
-      const payload = this.jwtService.decode(refreshToken) as TokenPayload;
-      if (payload && payload.jti) {
+      const payload: TokenPayload | null = this.jwtService.decode(refreshToken);
+      if (payload?.jti) {
         refreshTokenJti = payload.jti;
       }
     } catch {
