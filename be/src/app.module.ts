@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { AppController } from './app.controller';
@@ -11,6 +11,8 @@ import { RolesGuard } from './auth/guards/roles.guard';
 import authConfig from './config/auth.config';
 import databaseConfig from './config/database.config';
 import supabaseConfig from './config/supabase.config';
+import { TenantMiddleware } from './common/middleware/tenant.middleware';
+import { TenantsModule } from './tenants/tenants.module';
 
 @Module({
   imports: [
@@ -22,20 +24,23 @@ import supabaseConfig from './config/supabase.config';
     AuthModule,
     UsersModule,
     RedisModule,
+    TenantsModule,
   ],
   controllers: [AppController],
   providers: [
     AppService,
-    // Global JWT auth guard — all routes require auth by default
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
     },
-    // Global roles guard — @Roles decorator works on any route
     {
       provide: APP_GUARD,
       useClass: RolesGuard,
     },
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(TenantMiddleware).forRoutes('*');
+  }
+}
